@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lafayette Digital Clock</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ height:100vh;
+ background:#101827;
+ color:white;
+ font-family:Arial,sans-serif;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ background-size:cover;
+ background-position:center;
+}
+#clock{font-size:clamp(48px,12vw,130px);font-weight:300;letter-spacing:-4px;font-variant-numeric:tabular-nums}
+#date{font-size:clamp(16px,3vw,28px);margin-top:20px}
+#place{font-size:14px;letter-spacing:5px;margin-top:16px}
+#settings{position:fixed;bottom:20px;left:20px;display:flex;gap:8px;flex-wrap:wrap}
+button,input{padding:10px;border-radius:8px;border:1px solid #888}
+button{cursor:pointer}
+body.hidden #settings{display:none}
+</style>
+</head>
+<body>
+<div>
+ <div id="clock">00:00:00</div>
+ <div id="date">Loading...</div>
+ <div id="place">LAFAYETTE, CA</div>
+</div>
+<div id="settings">
+ <button onclick="toggleFormat()">12 / 24 Hour</button>
+ <button onclick="toggleFull()">Fullscreen</button>
+ <input type="color" id="bg" value="#101827" onchange="document.body.style.backgroundColor=this.value">
+ <input type="color" id="fg" value="#ffffff" onchange="document.body.style.color=this.value">
+ <input type="file" accept="image/*" id="wall" onchange="setWallpaper(event)">
+ <button onclick="document.body.classList.toggle('hidden')">Hide controls</button>
+</div>
+<script>
+let format=24;
+function update(){
+ const now=new Date();
+ document.getElementById('clock').textContent=now.toLocaleTimeString('en-US',{
+ hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:format===12
+ });
+ document.getElementById('date').textContent=now.toLocaleDateString('en-US',{
+ weekday:'long',month:'long',day:'numeric',year:'numeric'
+ });
+}
+function toggleFormat(){format=format===24?12:24;update()}
+function toggleFull(){
+ if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+ else document.exitFullscreen();
+}
+function setWallpaper(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/'))return;
+ const reader=new FileReader();
+ reader.onload=()=>document.body.style.backgroundImage=`url("${reader.result}")`;
+ reader.readAsDataURL(file);
+}
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
